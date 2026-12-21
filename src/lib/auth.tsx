@@ -1,18 +1,21 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { supabase } from './supabase';
 
 export type Profile = {
   id: string; username: string; elo: number; peak_elo: number;
   wins: number; losses: number; win_streak: number;
 };
-type Auth = { loading: boolean; signedIn: boolean; profile: Profile | null; error: string };
+type Auth = { loading: boolean; signedIn: boolean; profile: Profile | null; error: string; refresh: () => void };
 
-const Context = createContext<Auth>({ loading: true, signedIn: false, profile: null, error: '' });
+const Context = createContext<Auth>({ loading: true, signedIn: false, profile: null, error: '', refresh: () => {} });
 export const useAuth = () => useContext(Context);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [userId, setUserId] = useState<string | null | undefined>(undefined);
   const [result, setResult] = useState<{ id: string; profile: Profile | null; error: string }>();
+
+  const [version, setVersion] = useState(0);
+  const refresh = useCallback(() => setVersion((v) => v + 1), []);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_e, session) => setUserId(session?.user.id ?? null));
@@ -26,7 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (live) setResult({ id: userId, profile: data, error: error ? 'Could not load your profile. Reload to try again.' : '' });
     });
     return () => { live = false; };
-  }, [userId]);
+  }, [userId, version]);
 
   // Friends see you as online while the site is open.
   useEffect(() => {
@@ -41,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <Context.Provider value={{
       loading: userId === undefined || (!!userId && !current),
-      signedIn: !!userId, profile: current?.profile ?? null, error: current?.error ?? '',
+      signedIn: !!userId, profile: current?.profile ?? null, error: current?.error ?? '', refresh,
     }}>
       {children}
     </Context.Provider>

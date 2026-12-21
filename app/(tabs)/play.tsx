@@ -46,7 +46,7 @@ export default function Play() {
         style={{ color: color.text, backgroundColor: color.surface, borderRadius: radius.sm, padding: space.md, fontSize: 18 }} />
       <Button label="Join with code" disabled={busy || !code.trim()} onPress={() => start(false, code)} />
       {!!message && <Text style={[type.body, { color: color.gold }]}>{message}</Text>}
-      <Text style={type.body}>Matches don’t change your rating yet. Team battles aren’t built.</Text>
+      <Text style={type.body}>Every finished match changes your rating. Team battles aren’t built.</Text>
     </Screen>
   );
 }

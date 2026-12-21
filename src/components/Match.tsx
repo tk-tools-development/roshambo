@@ -5,7 +5,7 @@ import { color, radius, space, type } from '../theme';
 
 type Row = {
   id: string; code: string; best_of: number; p1: string; p2: string | null; p1_score: number; p2_score: number;
-  round: number; last_p1: Move | null; last_p2: Move | null; winner: string | null;
+  round: number; last_p1: Move | null; last_p2: Move | null; winner: string | null; elo_delta: number | null;
   status: 'waiting' | 'playing' | 'done' | 'cancelled';
 };
 type Move = 'rock' | 'paper' | 'scissors';
@@ -93,6 +93,7 @@ export function Match({ id, me, onClose }: { id: string; me: string; onClose: ()
       ) : (
         <>
           <Text style={type.title}>{m.winner === me ? 'You won' : m.winner ? 'You lost' : 'Match cancelled'}</Text>
+          {m.elo_delta !== null && <Text style={type.body}>Rating {m.winner === me ? '+' : '-'}{m.elo_delta}</Text>}
           <Button label="Done" onPress={onClose} />
         </>
       )}
