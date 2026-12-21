@@ -1,0 +1,40 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { supabase } from './supabase';
+
+export type Profile = {
+  id: string; username: string; elo: number; peak_elo: number;
+  wins: number; losses: number; win_streak: number;
+};
+type Auth = { loading: boolean; signedIn: boolean; profile: Profile | null; error: string };
+
+const Context = createContext<Auth>({ loading: true, signedIn: false, profile: null, error: '' });
+export const useAuth = () => useContext(Context);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [userId, setUserId] = useState<string | null | undefined>(undefined);
+  const [result, setResult] = useState<{ id: string; profile: Profile | null; error: string }>();
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => setUserId(session?.user.id ?? null));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!userId) return;
+    let live = true;
+    supabase.from('profiles').select('*').eq('id', userId).single().then(({ data, error }) => {
+      if (live) setResult({ id: userId, profile: data, error: error ? 'Could not load your profile. Reload to try again.' : '' });
+    });
+    return () => { live = false; };
+  }, [userId]);
+
+  const current = userId && result?.id === userId ? result : undefined;
+  return (
+    <Context.Provider value={{
+      loading: userId === undefined || (!!userId && !current),
+      signedIn: !!userId, profile: current?.profile ?? null, error: current?.error ?? '',
+    }}>
+      {children}
+    </Context.Provider>
+  );
+}
