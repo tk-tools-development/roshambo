@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { Button, Match } from '../../src/components/Match';
 import { Panel, Screen } from '../../src/components/ui';
@@ -15,12 +16,12 @@ export default function Play() {
   const [busy, setBusy] = useState(false);
 
   // Rejoin an unfinished match after a reload.
-  useEffect(() => {
-    setMatchId(undefined);
+  useEffect(() => setMatchId(undefined), [profile?.id]);
+  useFocusEffect(useCallback(() => {
     if (!profile) return;
     supabase.from('matches').select('id').in('status', ['waiting', 'playing']).limit(1)
       .then(({ data }) => data?.[0] && setMatchId(data[0].id));
-  }, [profile?.id]);
+  }, [profile?.id]));
 
   async function start(open: boolean, join: string | null = null) {
     setBusy(true);

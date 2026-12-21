@@ -28,6 +28,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { live = false; };
   }, [userId]);
 
+  // Friends see you as online while the site is open.
+  useEffect(() => {
+    if (!userId) return;
+    const beat = () => { supabase.rpc('heartbeat').then(); };
+    beat();
+    const timer = setInterval(beat, 30_000);
+    return () => clearInterval(timer);
+  }, [userId]);
+
   const current = userId && result?.id === userId ? result : undefined;
   return (
     <Context.Provider value={{
