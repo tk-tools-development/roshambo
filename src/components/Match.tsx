@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Challenge } from './Challenge';
 import { supabase } from '../lib/supabase';
 import { color, radius, space, type } from '../theme';
 
@@ -94,6 +95,7 @@ export function Match({ id, me, onClose }: { id: string; me: string; onClose: ()
         <>
           <Text style={type.title}>{m.winner === me ? 'You won' : m.winner ? 'You lost' : 'Match cancelled'}</Text>
           {m.elo_delta !== null && <Text style={type.body}>Rating {m.winner === me ? '+' : '-'}{m.elo_delta}</Text>}
+          {m.elo_delta !== null && m.winner !== me && <Challenge matchId={id} />}
           <Button label="Done" onPress={onClose} />
         </>
       )}

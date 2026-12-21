@@ -9,12 +9,15 @@ type Game = { id: string; p1: string; p2: string; winner: string; elo_delta: num
 
 export function History({ me }: { me: string }) {
   const [games, setGames] = useState<Game[]>([]);
+  const [passed, setPassed] = useState<number | null>(null);
   useFocusEffect(useCallback(() => {
     supabase.from('matches').select('*').not('elo_delta', 'is', null).or(`p1.eq.${me},p2.eq.${me}`)
       .order('updated_at', { ascending: false }).limit(10).then(({ data }) => setGames(data ?? []));
+    supabase.from('challenges').select('match_id', { count: 'exact', head: true }).eq('player', me).then(({ count }) => setPassed(count));
   }, [me]));
   return (
     <>
+      {passed !== null && <Text style={type.body}>Push-up challenges passed: {passed}</Text>}
       <Text style={type.title}>Recent matches</Text>
       {!games.length && <Text style={type.body}>No rated matches yet.</Text>}
       {games.map((g) => {
