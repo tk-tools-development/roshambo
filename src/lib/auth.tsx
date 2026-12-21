@@ -5,20 +5,24 @@ export type Profile = {
   id: string; username: string; elo: number; peak_elo: number;
   wins: number; losses: number; win_streak: number;
 };
-type Auth = { loading: boolean; signedIn: boolean; profile: Profile | null; error: string; refresh: () => void };
+type Auth = { loading: boolean; signedIn: boolean; profile: Profile | null; error: string; refresh: () => void; recovering: boolean; endRecovery: () => void };
 
-const Context = createContext<Auth>({ loading: true, signedIn: false, profile: null, error: '', refresh: () => {} });
+const Context = createContext<Auth>({ loading: true, signedIn: false, profile: null, error: '', refresh: () => {}, recovering: false, endRecovery: () => {} });
 export const useAuth = () => useContext(Context);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [userId, setUserId] = useState<string | null | undefined>(undefined);
   const [result, setResult] = useState<{ id: string; profile: Profile | null; error: string }>();
 
+  const [recovering, setRecovering] = useState(false);
   const [version, setVersion] = useState(0);
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_e, session) => setUserId(session?.user.id ?? null));
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true);
+      setUserId(session?.user.id ?? null);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -44,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <Context.Provider value={{
       loading: userId === undefined || (!!userId && !current),
-      signedIn: !!userId, profile: current?.profile ?? null, error: current?.error ?? '', refresh,
+      signedIn: !!userId, profile: current?.profile ?? null, error: current?.error ?? '', refresh, recovering, endRecovery: () => setRecovering(false),
     }}>
       {children}
     </Context.Provider>

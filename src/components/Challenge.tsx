@@ -76,7 +76,7 @@ export function Challenge({ matchId }: { matchId: string }) {
       )}
       {running && (
         <>
-          <video ref={video} muted playsInline style={{ width: '100%', borderRadius: 12, transform: 'scaleX(-1)' }} />
+          <video ref={video} className="cam" muted playsInline />
           <Text style={type.hero}>{state.reps} / {target}</Text>
           <Text style={type.body}>{state.hint}</Text>
           <Button label="Stop" tone={color.rival} onPress={() => { setRunning(false); setStatus('Stopped. No penalty.'); }} />

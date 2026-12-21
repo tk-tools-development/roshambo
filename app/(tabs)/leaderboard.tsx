@@ -1,7 +1,9 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
-import { Button } from '../../src/components/Match';
+import type { CSSProperties } from 'react';
+import { Button } from '../../src/components/Button';
+import { RankBadge, tint } from '../../src/components/Rank';
 import { Panel, Screen } from '../../src/components/ui';
 import { rankFor } from '../../src/domain/ranks';
 import { useAuth } from '../../src/lib/auth';
@@ -52,8 +54,11 @@ export default function Leaderboard() {
       {!!error && <Text style={type.body}>{error}</Text>}
       {!rows ? <Text style={type.body}>Loading…</Text> : !rows.length && !error ? <Text style={type.body}>Nobody is ranked yet.</Text> : null}
       {rows?.map((p, i) => (
-        <Panel key={p.id} accent={p.id === me ? color.you : color.gold} title={`${i + 1}. ${p.username} · ${p.elo}`}
-          body={`${rankFor(p.elo).name}. ${p.wins} wins, ${p.losses} losses.`} />
+        <div key={p.id} className="lb" style={{ '--c': [color.gold, '#CFD8E6', '#D08A52'][i] ?? (p.id === me ? color.you : '#4a456a'), animationDelay: `${i * 50}ms` } as CSSProperties}>
+          <span className="pos">{i + 1}</span>
+          <div className="who"><b>{p.username}</b><small>{p.wins} wins, {p.losses} losses</small></div>
+          <RankBadge name={rankFor(p.elo).name} size={34} /><span className="pts" style={{ color: tint[rankFor(p.elo).name] }}>{p.elo}</span>
+        </div>
       ))}
     </Screen>
   );

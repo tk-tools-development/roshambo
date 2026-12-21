@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { Button } from '../../src/components/Match';
+import { Button } from '../../src/components/Button';
 import { Panel, Screen } from '../../src/components/ui';
 import { rankFor } from '../../src/domain/ranks';
 import { useAuth } from '../../src/lib/auth';
@@ -65,8 +65,8 @@ export default function Friends() {
           <View key={id} style={{ gap: space.sm }}>
             {l.accepted ? (
               <>
-                <Panel accent={online ? color.you : color.line} title={`${p.username} · ${online ? 'online' : 'offline'}`}
-                  body={`${p.elo} ${rankFor(p.elo).name}. ${p.wins} wins, ${p.losses} losses. Against you: ${done.length - won} wins, ${won} losses.`} />
+                <Panel accent={online ? color.you : color.line} title={<><span className={`dot${online ? ' on' : ''}`} />{p.username}</>}
+                  body={`${online ? 'Online. ' : 'Offline. '}${p.elo} ${rankFor(p.elo).name}. ${p.wins} wins, ${p.losses} losses. Against you: ${done.length - won} wins, ${won} losses.`} />
                 {invite && (
                   <View style={{ flexDirection: 'row', gap: space.sm }}>
                     <Button label={`Accept best of ${invite.best_of}`} tone={color.gold}

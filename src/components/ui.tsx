@@ -1,27 +1,25 @@
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { color, radius, space, type } from '../theme';
+import type { CSSProperties, ReactNode } from 'react';
+import { ScrollView, StyleSheet } from 'react-native';
+import { color, space } from '../theme';
 
 export function Screen({ children }: { children: ReactNode }) {
+  return <ScrollView style={s.screen} contentContainerStyle={s.content}>{children}</ScrollView>;
+}
+
+export function Panel({ title, body, accent = '#8E88B5' }: { title: ReactNode; body: string; accent?: string }) {
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.content}>
-      {children}
-    </ScrollView>
+    <div className="panel" style={{ '--c': accent === color.line ? '#8E88B5' : accent } as CSSProperties}>
+      <h3>{title}</h3>
+      <p>{body}</p>
+    </div>
   );
 }
 
-/** A row with a coloured corner stripe, like a fighter's corner on a fight card. */
-export function Panel({ title, body, accent = color.line }: { title: string; body: string; accent?: string }) {
-  return (
-    <View style={[s.panel, { borderLeftColor: accent }]}>
-      <Text style={type.title}>{title}</Text>
-      <Text style={type.body}>{body}</Text>
-    </View>
-  );
+export function Stat({ value, label }: { value: ReactNode; label: string }) {
+  return <div className="stat"><b>{value}</b><span>{label}</span></div>;
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.bg },
-  content: { padding: space.md, gap: space.md, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  panel: { backgroundColor: color.surface, borderLeftWidth: 5, borderRadius: radius.sm, padding: space.md, gap: space.xs },
+  screen: { flex: 1, backgroundColor: 'transparent' },
+  content: { padding: space.md, gap: space.md, width: '100%', maxWidth: 560, alignSelf: 'center', paddingBottom: 48 },
 });
